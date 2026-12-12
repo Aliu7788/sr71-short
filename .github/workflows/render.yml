@@ -36,7 +36,17 @@ jobs:
       - name: Checks (logic + framing gates)
         env:
           VIDEO: ${{ inputs.video }}
-        run: npx tsx --tsconfig src/videos/$VIDEO/tsconfig.json src/engine/check/gates.ts
+        run: |
+          echo "::notice title=Inputs::video=$VIDEO look=${{ inputs.look }} size=${{ inputs.size }} frames=${{ inputs.frames }}"
+          set +e
+          npx tsx --tsconfig src/videos/$VIDEO/tsconfig.json src/engine/check/gates.ts > gates.log 2>&1
+          code=$?
+          tail -n 40 gates.log
+          if [ $code -ne 0 ]; then
+            MSG=$(tail -n 25 gates.log | python3 -c "import sys;print(sys.stdin.read().replace('%','%25').replace('\r','').replace('\n','%0A'))")
+            echo "::error title=Gates failed for $VIDEO::$MSG"
+            exit $code
+          fi
       - name: Render
         env:
           VIDEO: ${{ inputs.video }}

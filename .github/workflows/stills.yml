@@ -1,0 +1,45 @@
+name: Stills per shot
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        default: "02_sr71"
+      look:
+        type: choice
+        options: [lite, full]
+        default: lite
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libcups2 libpango-1.0-0 libcairo2
+      - run: npm install --no-audit --no-fund
+      - name: One still per shot (about 1.3 s into each shot)
+        env:
+          VIDEO: ${{ inputs.video }}
+          REMOTION_LOOK: ${{ inputs.look }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY' > frames.txt
+          import re,json
+          s=open(f"src/videos/{__import__('os').environ['VIDEO']}/timeline.ts").read()
+          d=json.loads(re.search(r"SHOT_REAL[^=]*=\s*(\{.*?\});",s).group(1))
+          for k,v in sorted(d.items(), key=lambda x:x[1]): print(k, int(v*30)+40)
+          PY
+          cat frames.txt
+          while read name fr; do
+            npx remotion still src/index.ts Preview out/${name}.png --frame=$fr --gl=swangle --timeout=120000 || echo "FAILED $name"
+          done < frames.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills-${{ inputs.video }}
+          path: out/*.png
+          retention-days: 14

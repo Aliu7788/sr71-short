@@ -44,7 +44,7 @@ let CACHE: any = null;
 const C = () => {
   if (CACHE) return CACHE;
   const mk = (color: string, g = 0, x: any = {}) => lookToon({color, ...x}, g);
-  const M = {body: mk('#262d3c', 1), body2: mk('#3a4558', 0.5), glass: mk('#0b1017', 1), gap: mk('#05070a'), amber: mk('#e3a21a', 0.5, {emissive: new THREE.Color('#5a3a00'), emissiveIntensity: 0.35}),
+  const M = {body: mk('#141922', 1), body2: mk('#232b39', 0.5), glass: mk('#0b1017', 1), gap: mk('#05070a'), amber: mk('#e3a21a', 0.5, {emissive: new THREE.Color('#5a3a00'), emissiveIntensity: 0.35}),
     asphalt: mk('#4d515b'), stripe: mk('#ece6cb'), hangar: mk('#a7b0bd'), door: mk('#4a5361'), roof: mk('#6e7885'), tw: mk('#dfe3e9', 0.5), tg: mk('#8a95a4'), tdark: mk('#3b4350'),
     flame: mk('#ff9a2a', 0, {emissive: new THREE.Color('#ff7a10'), emissiveIntensity: 1.4}), stick: mk('#d9b77a'), silver: mk('#cfd4dc', 1.5), titan: mk('#566070', 1), red: mk('#d4362a', 0, {emissive: new THREE.Color('#d4362a'), emissiveIntensity: 0.3}),
     cloud: mk('#f4f8fd'), line: mk('#ffffff', 0, {transparent: true, opacity: 0.55}), tire: mk('#14161b'), chrome: mk('#b9c0cb', 1.5), cone: mk('#f06a1a'), smoke: mk('#9aa1ab', 0, {transparent: true, opacity: 0.6}), blob: mk('#000000', 0, {transparent: true, opacity: 0.25})};
@@ -64,13 +64,13 @@ const C = () => {
 const nac = (() => { const g = new THREE.CylinderGeometry(0.62, 0.56, 7, 18); g.rotateZ(-Math.PI / 2); return g; })();
 const inlet = (() => { const g = new THREE.ConeGeometry(0.6, 1.8, 18); g.rotateZ(-Math.PI / 2); return g; })();
 
-const heatCol = (h: number) => new THREE.Color('#000000').lerp(new THREE.Color('#ff4a12'), h);
+const heatCol = (h: number) => new THREE.Color('#000000').lerp(new THREE.Color('#ff6a12'), h);
 
 // ---------- the SR-71 ----------
 const Jet: React.FC<{s: Sc; f: number}> = ({s, f}) => {
   const {M, lathe, wing, fin, cyl, box, sph} = C();
-  M.body.emissive.copy(heatCol(s.heat * 0.9)); M.body.emissiveIntensity = 0.75 * s.heat;
-  M.body2.emissive.copy(heatCol(s.heat * 0.9)); M.body2.emissiveIntensity = 0.7 * s.heat;
+  M.body.emissive.copy(heatCol(1)); M.body.emissiveIntensity = 0.42 * s.heat;
+  M.body2.emissive.copy(heatCol(1)); M.body2.emissiveIntensity = 0.5 * s.heat;
   const g = s.gap, r = (x: number) => (x < -3 ? 0.58 + (x + 8) * 0.024 : x < 2 ? 0.7 : 0.7 - (x - 2) * 0.05) * 0.995;
   const xs = [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5];
   const gear = s.fly < 0.5;
@@ -120,7 +120,7 @@ const Ground: React.FC<{s: Sc}> = ({s}) => {
   const clouds = useMemo(() => Array.from({length: 14}, (_, i) => ({x: (i * 23.3) % 90 - 45, y: -14 - (i % 4) * 4, z: -8 + (i * 9.7) % 40 - 10, s: 4 + (i % 3) * 2})), []);
   return (<>
     <group position={[0, dy, 0]}>
-      <mesh geometry={box} material={M.asphalt} position={[0, -0.05, 0]} scale={[160, 0.1, 60]} receiveShadow />
+      <mesh geometry={box} material={M.asphalt} position={[0, -0.05, -150]} scale={[900, 0.1, 700]} receiveShadow />
       {dashes.map((x, i) => <React.Fragment key={i}><mesh geometry={box} material={M.stripe} position={[x, 0.01, 0]} scale={[4, 0.02, 0.22]} /><mesh geometry={box} material={M.stripe} position={[x - 2, 0.01, 9.5]} scale={[7, 0.02, 0.3]} /></React.Fragment>)}
       <mesh geometry={box} material={M.hangar} position={[-6, 4.5, -17]} scale={[70, 9, 6]} castShadow receiveShadow />
       <mesh geometry={box} material={M.roof} position={[-6, 9.2, -17]} scale={[70, 0.5, 6.6]} />
@@ -144,7 +144,7 @@ const Tanker: React.FC<{s: Sc; f: number}> = ({s, f}) => {
   const A = new THREE.Vector3(5.2, H + 7.0, 0), B = new THREE.Vector3(1.6, H + 0.9, 0), dir = B.clone().sub(A), len = dir.length() * s.boom, q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   const mid = A.clone().addScaledVector(dir.clone().normalize(), len / 2);
   return (<group>
-    <group position={[17 + s.tankerX, H + 7.9, 0]}>
+    <group position={[17 + s.tankerX, H + 7.9, 0]} scale={0.8}>
       <mesh geometry={cyl} material={M.tw} rotation={[0, 0, Math.PI / 2]} scale={[1.45, 26, 1.45]} castShadow />
       <mesh geometry={cone} material={M.tw} position={[14.2, 0, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[1.45, 3, 1.45]} />
       <mesh geometry={sph} material={M.glass} position={[11, 0.95, 0]} scale={[1.6, 0.55, 0.9]} />
@@ -179,8 +179,8 @@ const Props: React.FC<{s: Sc; f: number}> = ({s, f}) => {
     out.push(<mesh key="r3" geometry={box} material={M.red} position={[tip, H - 0.95, 1.2]} scale={[0.07, 0.4, 0.07]} />);
   }
   if (t >= 0) {
-    const fall = ease(Math.min(1, t * 1.6)), y = 1.45 * (1 - fall * fall) + 0.1 * fall * fall, flame = t < 0.62 ? 1 : Math.max(0, 1 - (t - 0.62) * 6);
-    out.push(<group key="match" position={[1.7, y, 2.0]} rotation={[0.2 * (1 - fall), 0, 0.15]}>
+    const fall = ease(Math.min(1, t * 1.6)), y = 1.5 * (1 - fall * fall) + 0.12 * fall * fall, flame = t < 0.62 ? 1 : Math.max(0, 1 - (t - 0.62) * 6);
+    out.push(<group key="match" position={[1.5, y, 3.3]} rotation={[0.2 * (1 - fall), 0, 0.15]} scale={2.2}>
       <mesh geometry={box} material={M.stick} scale={[0.05, 0.4, 0.05]} />
       <mesh geometry={sph} material={M.red} position={[0, 0.22, 0]} scale={0.07} />
       {flame > 0.02 && <mesh geometry={cone} material={M.flame} position={[0, 0.4, 0]} scale={[0.13 * flame, 0.34 * flame, 0.13 * flame]} />}

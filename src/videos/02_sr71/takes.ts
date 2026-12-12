@@ -10,7 +10,7 @@ export const TAKES: Take[] = [
   {name: 'hook', why: 'wide on the parked jet, drift to the dripping belly', keys: [
     K(R.hook, 'prop:jet', 'FS', 52, 8, 42, {push: 1.04}),
     K(T('hook', 'leak'), 'prop:belly', 'MS', 10, 4, 38, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.05})]},
-  {name: 'puddle', why: 'crew chief and the growing puddle', keys: [K(R.puddle, ['man', 'prop:puddle'], 'MS', 8, 14, 38, {push: 1.05})]},
+  {name: 'puddle', why: 'crew chief and the growing puddle', keys: [K(R.puddle, 'man', 'MS', 10, 16, 38, {push: 1.06})]},
   {name: 'generals', why: 'general vs engineer two-shot', keys: [K(R.generals, ['goldman', 'youngman'], 'MS', 0, 4, 38, {push: 1.04})]},
   {name: 'heat', why: 'jet at speed, glow rising, then the melting foil', keys: [
     K(R.heat, 'prop:jet', 'FS', 48, 5, 42, {push: 1.05}),

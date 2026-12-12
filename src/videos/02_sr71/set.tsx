@@ -69,8 +69,8 @@ const heatCol = (h: number) => new THREE.Color('#000000').lerp(new THREE.Color('
 // ---------- the SR-71 ----------
 const Jet: React.FC<{s: Sc; f: number}> = ({s, f}) => {
   const {M, lathe, wing, fin, cyl, box, sph} = C();
-  M.body.color.set('#141922').lerp(new THREE.Color('#2a0d04'), s.heat); M.body.emissive.set('#ff5208'); M.body.emissiveIntensity = 0.3 * s.heat;
-  M.body2.color.set('#232b39').lerp(new THREE.Color('#3a1206'), s.heat); M.body2.emissive.set('#ff5208'); M.body2.emissiveIntensity = 0.34 * s.heat;
+  M.body.color.set('#141922').lerp(new THREE.Color('#4a1a0a'), s.heat); M.body.emissive.set('#ff7a1e'); M.body.emissiveIntensity = 0.1 * s.heat;
+  M.body2.color.set('#232b39').lerp(new THREE.Color('#5a2410'), s.heat); M.body2.emissive.set('#ff7a1e'); M.body2.emissiveIntensity = 0.12 * s.heat;
   const g = s.gap, r = (x: number) => (x < -3 ? 0.58 + (x + 8) * 0.024 : x < 2 ? 0.7 : 0.7 - (x - 2) * 0.05) * 0.995;
   const xs = [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5];
   const gear = s.fly < 0.5;
@@ -119,14 +119,14 @@ const Ground: React.FC<{s: Sc}> = ({s}) => {
   const dashes = Array.from({length: 13}, (_, i) => -36 + i * 12 - sc + (sc > 6 ? 0 : 0));
   const clouds = useMemo(() => Array.from({length: 14}, (_, i) => ({x: (i * 23.3) % 90 - 45, y: -14 - (i % 4) * 4, z: -8 + (i * 9.7) % 40 - 10, s: 4 + (i % 3) * 2})), []);
   return (<>
-    <group position={[0, dy, 0]}>
+    {s.fly < 0.55 && <group position={[0, dy, 0]}>
       <mesh geometry={box} material={M.asphalt} position={[0, -0.05, -150]} scale={[900, 0.1, 700]} receiveShadow />
       {dashes.map((x, i) => <React.Fragment key={i}><mesh geometry={box} material={M.stripe} position={[x, 0.01, 0]} scale={[4, 0.02, 0.22]} /><mesh geometry={box} material={M.stripe} position={[x - 2, 0.01, 9.5]} scale={[7, 0.02, 0.3]} /></React.Fragment>)}
       <mesh geometry={box} material={M.hangar} position={[-6, 4.5, -17]} scale={[70, 9, 6]} castShadow receiveShadow />
       <mesh geometry={box} material={M.roof} position={[-6, 9.2, -17]} scale={[70, 0.5, 6.6]} />
       <mesh geometry={box} material={M.door} position={[-6, 3.4, -13.95]} scale={[26, 6.8, 0.2]} />
       {[-18, -12, -6, 0, 6].map((x) => <mesh key={x} geometry={box} material={M.hangar} position={[x, 3.4, -13.8]} scale={[0.25, 6.8, 0.2]} />)}
-    </group>
+    </group>}
     {s.fly > 0.3 && clouds.map((c, i) => { const x = ((c.x - s.scroll * 0.9 + 90 * 10) % 90) - 45; return <mesh key={i} geometry={sph} material={M.cloud} position={[x, c.y, c.z]} scale={[c.s * 1.8, c.s * 0.45, c.s]} />; })}
   </>);
 };

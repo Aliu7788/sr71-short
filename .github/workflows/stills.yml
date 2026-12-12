@@ -38,6 +38,15 @@ jobs:
           while read name fr; do
             npx remotion still src/index.ts Preview out/${name}.jpg --image-format=jpeg --jpeg-quality=82 --frame=$fr --gl=swangle --timeout=120000 || echo "FAILED $name"
           done < frames.txt
+      - name: Diagnostic variants of the tanker frame
+        env:
+          VIDEO: ${{ inputs.video }}
+          REMOTION_LOOK: ${{ inputs.look }}
+        run: |
+          fr=$(grep '^tanker ' frames.txt | cut -d' ' -f2)
+          for v in nocl notk nostr nogr; do
+            npx remotion still src/index.ts Preview out/dbg_${v}.jpg --image-format=jpeg --jpeg-quality=80 --frame=$fr --gl=swangle --timeout=120000 --props="{\"dbg\":\"$v\"}" || echo "FAILED $v"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: stills-${{ inputs.video }}

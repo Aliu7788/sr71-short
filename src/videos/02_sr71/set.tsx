@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import {lookToon} from '../../engine/look/look';
 import type {Tod} from '../../engine/look/look';
 import {shotAt, W, cl, ease} from '../../engine/core/clock';
+import {getInputProps} from 'remotion';
+const DBG: string = String((getInputProps() as any)?.dbg ?? '');
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: 'sr71_voice.wav', bed: null};
 export const useSetData = () => null as any;
@@ -114,6 +116,7 @@ const Fuel: React.FC<{s: Sc; f: number}> = ({s, f}) => {
 
 // ---------- ground / hangar / clouds / speed lines ----------
 const Ground: React.FC<{s: Sc}> = ({s}) => {
+  if (DBG.includes('nogr')) return null;
   const {M, box, sph} = C();
   const dy = -s.fly * 90, sc = s.scroll % 12;
   const dashes = Array.from({length: 13}, (_, i) => -36 + i * 12 - sc + (sc > 6 ? 0 : 0));
@@ -127,12 +130,12 @@ const Ground: React.FC<{s: Sc}> = ({s}) => {
       <mesh geometry={box} material={M.door} position={[-6, 3.4, -13.95]} scale={[26, 6.8, 0.2]} />
       {[-18, -12, -6, 0, 6].map((x) => <mesh key={x} geometry={box} material={M.hangar} position={[x, 3.4, -13.8]} scale={[0.25, 6.8, 0.2]} />)}
     </group>}
-    {s.fly > 0.3 && clouds.map((c, i) => { const x = ((c.x - s.scroll * 0.9 + 90 * 10) % 90) - 45; return <mesh key={i} geometry={sph} material={M.cloud} position={[x, c.y, c.z]} scale={[c.s * 1.8, c.s * 0.45, c.s]} />; })}
+    {s.fly > 0.3 && !DBG.includes('nocl') && clouds.map((c, i) => { const x = ((c.x - s.scroll * 0.9 + 90 * 10) % 90) - 45; return <mesh key={i} geometry={sph} material={M.cloud} position={[x, c.y, c.z]} scale={[c.s * 1.8, c.s * 0.45, c.s]} />; })}
   </>);
 };
 const Streaks: React.FC<{s: Sc}> = ({s}) => {
   const {M, box} = C();
-  if (s.fly < 0.5 || s.speed < 0.05) return null;
+  if (s.fly < 0.5 || s.speed < 0.05 || DBG.includes('nostr')) return null;
   return (<>{Array.from({length: 9}, (_, i) => { const y = H - 2 + (i * 1.7) % 6, z = 3.5 + (i * 2.3) % 4, x = (((i * 17) - s.scroll * 2.6) % 60 + 60) % 60 - 30;
     return <mesh key={i} geometry={box} material={M.line} position={[x, y, z]} scale={[7 + (i % 3) * 3, 0.05, 0.05]} />; })}</>);
 };
@@ -140,7 +143,7 @@ const Streaks: React.FC<{s: Sc}> = ({s}) => {
 // ---------- tanker + boom ----------
 const Tanker: React.FC<{s: Sc; f: number}> = ({s, f}) => {
   const {M, cyl, box, sph, cone, swing, tailwing} = C();
-  if (!s.tanker) return null;
+  if (!s.tanker || DBG.includes('notk')) return null;
   const A = new THREE.Vector3(5.2, H + 7.0, 0), B = new THREE.Vector3(1.6, H + 0.9, 0), dir = B.clone().sub(A), len = dir.length() * s.boom, q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   const mid = A.clone().addScaledVector(dir.clone().normalize(), len / 2);
   return (<group>

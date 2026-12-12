@@ -3,14 +3,14 @@ import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../
 import {T} from '../../engine/core/clock';
 import {SHOT_REAL as R} from './timeline';
 export const PROPS: Props = {
-  jet: [[1.5, 2.3, 1.5], [8, 2.4, 3.5]], nose: [[8.5, 2.3, 1.2], [3, 1.3, 1.0]], puddle: [[0.5, 0.2, 0.4], [3.4, 0.3, 1.9]], belly: [[0, 1.0, 0.4], [8, 1.1, 2.4]],
+  jet: [[1.5, 2.3, 1.5], [8, 2.4, 3.5]], nose: [[8.5, 2.3, 1.2], [3, 1.3, 1.0]], puddle: [[1.2, 0.2, 2.4], [1.8, 0.3, 1.0]], belly: [[0, 1.0, 0.4], [8, 1.1, 2.4]],
   panels: [[-1, 2.3, 1.0], [3.6, 1.1, 0.8]], slabs: [[4.5, 5.7, 3.6], [3.6, 0.9, 1.3]], boom: [[3.4, 6.2, 0], [3.2, 3.6, 1.4]], both: [[6, 6.4, 0.5], [7.5, 4.8, 3]], matchzone: [[1.5, 0.8, 3.3], [1.3, 0.9, 0.7]],
 };
 export const TAKES: Take[] = [
   {name: 'hook', why: 'wide on the parked jet, drift to the dripping belly', keys: [
     K(R.hook, 'prop:jet', 'FS', 52, 8, 42, {push: 1.04}),
     K(T('hook', 'leak'), 'prop:belly', 'MS', 10, 4, 38, {move: 'arc', lead: 0.3, dur: 0.8, push: 1.05})]},
-  {name: 'puddle', why: 'crew chief and the growing puddle', keys: [K(R.puddle, 'man', 'MS', 10, 16, 38, {push: 1.06})]},
+  {name: 'puddle', why: 'crew chief and the growing puddle', keys: [K(R.puddle, ['man', 'prop:puddle'], 'MS', 10, 14, 38, {push: 1.05})]},
   {name: 'generals', why: 'general vs engineer two-shot', keys: [K(R.generals, ['goldman', 'youngman'], 'MS', 0, 4, 38, {push: 1.04})]},
   {name: 'heat', why: 'jet at speed, glow rising, then the melting foil', keys: [
     K(R.heat, 'prop:jet', 'FS', 48, 5, 42, {push: 1.05}),

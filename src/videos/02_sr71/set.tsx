@@ -69,8 +69,8 @@ const heatCol = (h: number) => new THREE.Color('#000000').lerp(new THREE.Color('
 // ---------- the SR-71 ----------
 const Jet: React.FC<{s: Sc; f: number}> = ({s, f}) => {
   const {M, lathe, wing, fin, cyl, box, sph} = C();
-  M.body.emissive.copy(heatCol(1)); M.body.emissiveIntensity = 0.42 * s.heat;
-  M.body2.emissive.copy(heatCol(1)); M.body2.emissiveIntensity = 0.5 * s.heat;
+  M.body.color.set('#141922').lerp(new THREE.Color('#2a0d04'), s.heat); M.body.emissive.set('#ff5208'); M.body.emissiveIntensity = 0.3 * s.heat;
+  M.body2.color.set('#232b39').lerp(new THREE.Color('#3a1206'), s.heat); M.body2.emissive.set('#ff5208'); M.body2.emissiveIntensity = 0.34 * s.heat;
   const g = s.gap, r = (x: number) => (x < -3 ? 0.58 + (x + 8) * 0.024 : x < 2 ? 0.7 : 0.7 - (x - 2) * 0.05) * 0.995;
   const xs = [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5];
   const gear = s.fly < 0.5;

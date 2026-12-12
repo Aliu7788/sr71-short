@@ -36,10 +36,10 @@ jobs:
           PY
           cat frames.txt
           while read name fr; do
-            npx remotion still src/index.ts Preview out/${name}.png --frame=$fr --gl=swangle --timeout=120000 || echo "FAILED $name"
+            npx remotion still src/index.ts Preview out/${name}.jpg --image-format=jpeg --jpeg-quality=82 --frame=$fr --gl=swangle --timeout=120000 || echo "FAILED $name"
           done < frames.txt
       - uses: actions/upload-artifact@v4
         with:
           name: stills-${{ inputs.video }}
-          path: out/*.png
+          path: out/*.jpg
           retention-days: 14

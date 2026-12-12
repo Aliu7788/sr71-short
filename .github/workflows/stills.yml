@@ -32,21 +32,12 @@ jobs:
           import re,json
           s=open(f"src/videos/{__import__('os').environ['VIDEO']}/timeline.ts").read()
           d=json.loads(re.search(r"SHOT_REAL[^=]*=\s*(\{.*?\});",s).group(1))
-          for k,v in sorted(d.items(), key=lambda x:x[1]): print(k, int(v*30)+40)
+          for k,v in sorted(d.items(), key=lambda x:x[1]): print(k, int(v*30)+40); print(k+'_b', int(v*30)+120)
           PY
           cat frames.txt
           while read name fr; do
             npx remotion still src/index.ts Preview out/${name}.jpg --image-format=jpeg --jpeg-quality=82 --frame=$fr --gl=swangle --timeout=120000 || echo "FAILED $name"
           done < frames.txt
-      - name: Diagnostic variants of the tanker frame
-        env:
-          VIDEO: ${{ inputs.video }}
-          REMOTION_LOOK: ${{ inputs.look }}
-        run: |
-          fr=$(grep '^tanker ' frames.txt | cut -d' ' -f2)
-          for v in nocl notk nostr nogr; do
-            npx remotion still src/index.ts Preview out/dbg_${v}.jpg --image-format=jpeg --jpeg-quality=80 --frame=$fr --gl=swangle --timeout=120000 --props="{\"dbg\":\"$v\"}" || echo "FAILED $v"
-          done
       - uses: actions/upload-artifact@v4
         with:
           name: stills-${{ inputs.video }}
